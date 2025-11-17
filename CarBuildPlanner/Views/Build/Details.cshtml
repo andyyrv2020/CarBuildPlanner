@@ -1,0 +1,79 @@
+@model BuildDetailsViewModel
+@{
+    ViewData["Title"] = "Build Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@Model.Build.Name</h2>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Build.Id">Edit</a>
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" data-action="@Url.Action("Delete", new { id = Model.Build.Id })">Delete</button>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <img class="card-img-top" src="@Model.Build.Car?.ImageUrl" alt="@Model.Build.Car?.Model" onerror="this.style.display='none'" />
+            <div class="card-body">
+                <h5 class="card-title">@Model.Build.Car?.Make @Model.Build.Car?.Model (@Model.Build.Car?.Year)</h5>
+                <p class="text-muted">Engine: @Model.Build.Car?.Engine</p>
+                <p>@Model.Build.Car?.Description</p>
+                <div class="fw-semibold">Notes</div>
+                <p class="mb-0">@Model.Build.Notes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted">Total Price</div>
+                    <div class="fs-4 fw-bold">@Model.Build.TotalPrice.ToString("C")</div>
+                </div>
+                <form asp-action="AddPart" method="post" class="d-flex gap-2 align-items-center">
+                    <input type="hidden" name="buildId" value="@Model.Build.Id" />
+                    <select class="form-select" name="partId" asp-items="Model.PartOptions"></select>
+                    <button type="submit" class="btn btn-primary">Add Part</button>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Part</th>
+                            <th>Category</th>
+                            <th>Manufacturer</th>
+                            <th class="text-end">Price</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var bp in Model.BuildParts)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@bp.Part?.Name</td>
+                                <td>@bp.Part?.Category</td>
+                                <td>@bp.Part?.Manufacturer</td>
+                                <td class="text-end">@bp.Part?.Price.ToString("C")</td>
+                                <td class="text-end">
+                                    <form asp-action="RemovePart" method="post" class="d-inline">
+                                        <input type="hidden" name="buildPartId" value="@bp.Id" />
+                                        <input type="hidden" name="buildId" value="@Model.Build.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.BuildParts.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No parts added yet. Use the dropdown above to start assembling.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

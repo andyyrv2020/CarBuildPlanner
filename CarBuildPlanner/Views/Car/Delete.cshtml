@@ -1,0 +1,13 @@
+@model Car
+@{
+    ViewData["Title"] = "Delete Car";
+}
+
+<h2 class="mb-3 text-danger">Delete Car</h2>
+<div class="alert alert-warning">Are you sure you want to delete <strong>@Model.Make @Model.Model</strong>?</div>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>
