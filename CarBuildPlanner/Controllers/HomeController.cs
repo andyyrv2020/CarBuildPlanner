@@ -1,25 +1,40 @@
-using System.Diagnostics;
-using CarBuildPlanner.Models;
+using CarBuildPlanner.Data;
+using CarBuildPlanner.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CarBuildPlanner.Controllers
 {
+    /// <summary>
+    /// Provides the dashboard landing page.
+    /// </summary>
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly ApplicationDbContext _context;
+
+        public HomeController(ApplicationDbContext context)
         {
-            return View();
+            _context = context;
         }
 
-        public IActionResult Privacy()
+        /// <summary>
+        /// Shows a dashboard with quick metrics and recent builds.
+        /// </summary>
+        public async Task<IActionResult> Index()
         {
-            return View();
-        }
+            var viewModel = new DashboardViewModel
+            {
+                CarCount = await _context.Cars.CountAsync(),
+                PartCount = await _context.Parts.CountAsync(),
+                BuildCount = await _context.Builds.CountAsync(),
+                RecentBuilds = await _context.Builds
+                    .Include(b => b.Car)
+                    .OrderByDescending(b => b.Id)
+                    .Take(5)
+                    .ToListAsync()
+            };
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return View(viewModel);
         }
     }
 }

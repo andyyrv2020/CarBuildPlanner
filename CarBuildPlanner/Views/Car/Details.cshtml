@@ -1,0 +1,40 @@
+@model Car
+@{
+    ViewData["Title"] = "Car Details";
+}
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <img class="card-img-top" src="@Model.ImageUrl" alt="@Model.Make @Model.Model" onerror="this.style.display='none'" />
+            <div class="card-body">
+                <h3 class="card-title">@Model.Make @Model.Model (@Model.Year)</h3>
+                <p class="text-muted">Engine: @Model.Engine</p>
+                <p>@Model.Description</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Make</dt>
+                    <dd class="col-sm-8">@Model.Make</dd>
+                    <dt class="col-sm-4">Model</dt>
+                    <dd class="col-sm-8">@Model.Model</dd>
+                    <dt class="col-sm-4">Year</dt>
+                    <dd class="col-sm-8">@Model.Year</dd>
+                    <dt class="col-sm-4">Engine</dt>
+                    <dd class="col-sm-8">@Model.Engine</dd>
+                    <dt class="col-sm-4">Image URL</dt>
+                    <dd class="col-sm-8">@Model.ImageUrl</dd>
+                </dl>
+            </div>
+            <div class="card-footer bg-white d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-primary">Edit</a>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" data-action="@Url.Action("Delete", new { id = Model?.Id })">Delete</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Back to list</a>
+            </div>
+        </div>
+    </div>
+</div>
